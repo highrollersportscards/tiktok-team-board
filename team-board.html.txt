@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NFL Team Board</title>
+
+  <style>
+    :root{
+      --purple:#a020f0;
+      --red:#e32121;
+      --black:#050505;
+      --white:#ffffff;
+
+      --glass: rgba(0,0,0,0.82);
+      --tile: rgba(255,255,255,0.06);
+      --tileHover: rgba(255,255,255,0.10);
+      --claimed: rgba(227,33,33,0.22);
+      --claimedBorder: rgba(227,33,33,0.95);
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      width:1080px;
+      height:1920px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top, rgba(160,32,240,0.22), transparent 45%),
+                  radial-gradient(circle at bottom, rgba(227,33,33,0.22), transparent 45%),
+                  #000;
+      overflow:hidden;
+    }
+
+    .wrap{
+      position:relative;
+      width:100%;
+      height:100%;
+      padding:38px 34px 34px 34px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 20px;
+      border-radius:18px;
+      background: var(--glass);
+      border: 2px solid rgba(160,32,240,0.65);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.55);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width: 0;
+    }
+
+    .logo{
+      width:74px;
+      height:74px;
+      border-radius:16px;
+      background: rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,255,255,0.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      flex:0 0 auto;
+    }
+    .logo img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+    }
+
+    .titleBox{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width:0;
+    }
+    .title{
+      color:var(--white);
+      font-size:34px;
+      font-weight:900;
+      letter-spacing:0.8px;
+      text-transform:uppercase;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .subtitle{
+      color:rgba(255,255,255,0.7);
+      font-size:16px;
+      letter-spacing:0.4px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .resetBtn{
+      border:none;
+      cursor:pointer;
+      padding:12px 16px;
+      border-radius:14px;
+      background: linear-gradient(135deg, var(--purple), var(--red));
+      color:white;
+      font-weight:900;
+      letter-spacing:0.6px;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.45);
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      flex:0 0 auto;
+    }
+    .resetBtn:hover{ transform: translateY(-1px); opacity:0.95; }
+    .resetBtn:active{ transform: translateY(1px); opacity:0.9; }
+
+    .board{
+      flex:1;
+      padding:18px;
+      border-radius:20px;
+      background: var(--glass);
+      border: 2px solid rgba(227,33,33,0.55);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.60);
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:12px;
+      flex:1;
+    }
+
+    .team{
+      position:relative;
+      border-radius:16px;
+      background: var(--tile);
+      border: 2px solid rgba(255,255,255,0.08);
+      padding:14px 12px;
+      cursor:pointer;
+      user-select:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+
+      color:rgba(255,255,255,0.92);
+      font-weight:900;
+      letter-spacing:0.4px;
+      font-size:16px;
+
+      transition: transform 0.12s ease, background 0.12s ease, border 0.12s ease;
+      min-height:92px;
+    }
+
+    .team:hover{
+      transform: translateY(-1px);
+      background: var(--tileHover);
+      border-color: rgba(160,32,240,0.45);
+    }
+
+    .team.claimed{
+      background: var(--claimed);
+      border-color: var(--claimedBorder);
+      box-shadow: inset 0 0 0 2px rgba(227,33,33,0.35);
+    }
+
+    .badge{
+      position:absolute;
+      top:10px;
+      right:10px;
+      font-size:14px;
+      font-weight:900;
+      padding:6px 9px;
+      border-radius:999px;
+      background: rgba(227,33,33,0.95);
+      color:#fff;
+      letter-spacing:0.3px;
+      display:none;
+    }
+    .team.claimed .badge{ display:block; }
+
+    .footerNote{
+      text-align:center;
+      color:rgba(255,255,255,0.65);
+      font-size:14px;
+      letter-spacing:0.3px;
+      padding-top:6px;
+    }
+    .footerNote span{
+      color:#fff;
+      font-weight:800;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="header">
+      <div class="brand">
+        <div class="logo">
+          <!-- ✅ Replace this with your logo file or direct URL -->
+          <img src="YOUR_LOGO.png" alt="Your Logo">
+        </div>
+
+        <div class="titleBox">
+          <div class="title">NFL Team Board</div>
+          <div class="subtitle">Tap a team to mark as claimed • Hit reset to clear</div>
+        </div>
+      </div>
+
+      <button class="resetBtn" onclick="resetBoard()">RESET</button>
+    </div>
+
+    <div class="board">
+      <div class="grid" id="grid"></div>
+
+      <div class="footerNote">
+        Built for TikTok Live / OBS Browser Source • <span>Tap = Claimed</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ✅ All 32 NFL teams (NFL has 32, not 30)
+    const TEAMS = [
+      "Arizona Cardinals","Atlanta Falcons","Baltimore Ravens","Buffalo Bills",
+      "Carolina Panthers","Chicago Bears","Cincinnati Bengals","Cleveland Browns",
+      "Dallas Cowboys","Denver Broncos","Detroit Lions","Green Bay Packers",
+      "Houston Texans","Indianapolis Colts","Jacksonville Jaguars","Kansas City Chiefs",
+      "Las Vegas Raiders","Los Angeles Chargers","Los Angeles Rams","Miami Dolphins",
+      "Minnesota Vikings","New England Patriots","New Orleans Saints","New York Giants",
+      "New York Jets","Philadelphia Eagles","Pittsburgh Steelers","San Francisco 49ers",
+      "Seattle Seahawks","Tampa Bay Buccaneers","Tennessee Titans","Washington Commanders"
+    ];
+
+    const grid = document.getElementById("grid");
+
+    function keyFor(name){
+      return "nfl_claimed_" + name.toLowerCase().replaceAll(" ", "_");
+    }
+
+    function build(){
+      grid.innerHTML = "";
+      TEAMS.forEach(team => {
+        const tile = document.createElement("div");
+        tile.className = "team";
+        tile.dataset.team = team;
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.textContent = "CLAIMED";
+
+        const label = document.createElement("div");
+        label.textContent = team;
+
+        tile.appendChild(badge);
+        tile.appendChild(label);
+
+        // Load saved state
+        const saved = localStorage.getItem(keyFor(team));
+        if(saved === "1") tile.classList.add("claimed");
+
+        tile.addEventListener("click", () => {
+          tile.classList.toggle("claimed");
+          localStorage.setItem(keyFor(team), tile.classList.contains("claimed") ? "1" : "0");
+        });
+
+        grid.appendChild(tile);
+      });
+    }
+
+    function resetBoard(){
+      TEAMS.forEach(team => localStorage.removeItem(keyFor(team)));
+      build();
+    }
+
+    build();
+  </script>
+</body>
+</html>
